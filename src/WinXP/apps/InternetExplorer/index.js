@@ -39,22 +39,25 @@ function InternetExplorer({ onClose, isFocus, setTitle }) {
   const canGoBack = history.index > 0;
   const canGoForward = history.index < history.entries.length - 1;
   const [frame, setFrame] = useState({});
-  const title = `${pageTitle()} - Microsoft Internet Explorer`;
+  const title = [pageTitle(), 'Microsoft Internet Explorer']
+    .filter(Boolean)
+    .join(' - ');
   useEffect(() => {
     if (setTitle) setTitle(title);
   }, [setTitle, title]);
 
   // Only a same-origin frame lets us read its <title>. Otherwise use the
-  // favorite's name, then the address, as IE does for an untitled page.
+  // favorite's name, and failing that show no page title at all.
   function pageTitle() {
     const { route, query, url } = current;
     if (route === 'main') return 'Google';
-    if (route === 'search') return `${query} - Google Search`;
+    if (route === 'search')
+      return [query, 'Google Search'].filter(Boolean).join(' - ');
     if (frame.url === url && frame.title) return frame.title;
     const known = favorites.find(
       favorite => new URL(favorite.url).href === url,
     );
-    return known ? known.title : url;
+    return known && known.title;
   }
   function onFrameLoad(e) {
     const doc = e.target.contentDocument;
