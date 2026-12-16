@@ -26,7 +26,7 @@ import windows from 'assets/windowsIcons/windows.png';
 import dropdown from 'assets/windowsIcons/dropdown.png';
 
 function InternetExplorer({ onClose, isFocus }) {
-  const { favorites = [] } = useContext(BrowserContext);
+  const { favorites = [], openExternal } = useContext(BrowserContext);
   const [history, setHistory] = useState({
     entries: [{ route: 'main' }],
     index: 0,
@@ -68,6 +68,7 @@ function InternetExplorer({ onClose, isFocus }) {
   }
   function popOut() {
     if (current.route !== 'page') return;
+    if (openExternal) return openExternal(address);
     window.open(address, '_blank', 'noopener,noreferrer');
   }
   function onSubmit(e) {
