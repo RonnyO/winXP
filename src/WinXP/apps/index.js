@@ -167,7 +167,7 @@ export const appSettings = {
   'Internet Explorer': {
     header: {
       icon: iePaper,
-      title: 'InternetExplorer',
+      title: 'Microsoft Internet Explorer',
       buttons: ['minimize', 'maximize', 'close'],
     },
     component: InternetExplorer,

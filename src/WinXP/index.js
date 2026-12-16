@@ -18,6 +18,7 @@ import {
 
 import {
   ADD_APP,
+  SET_APP_TITLE,
   DEL_APP,
   FOCUS_APP,
   MINIMIZE_APP,
@@ -117,6 +118,17 @@ const reducer = (state, action = { type: '' }) => {
         focusing: FOCUSING.WINDOW,
         contextMenuPosition: null,
       };
+    case SET_APP_TITLE: {
+      const { id, title } = action.payload;
+      const target = state.apps.find(_app => _app.id === id);
+      if (!target || target.header.title === title) return state;
+      return {
+        ...state,
+        apps: state.apps.map(app =>
+          app === target ? { ...app, header: { ...app.header, title } } : app,
+        ),
+      };
+    }
     case DEL_APP:
       if (state.focusing !== FOCUSING.WINDOW) return state;
       return {
@@ -342,6 +354,9 @@ function WinXP({
     [focusedAppId],
   );
 
+  const onSetAppTitle = useCallback((id, title) => {
+    dispatch({ type: SET_APP_TITLE, payload: { id, title } });
+  }, []);
   function onMouseDownFooterApp(id) {
     if (focusedAppId === id) {
       dispatch({ type: MINIMIZE_APP, payload: id });
@@ -483,6 +498,7 @@ function WinXP({
             onClose={onCloseApp}
             onMinimize={onMinimizeWindow}
             onMaximize={onMaximizeWindow}
+            onSetTitle={onSetAppTitle}
             focusedAppId={focusedAppId}
           />
         </BrowserContext.Provider>

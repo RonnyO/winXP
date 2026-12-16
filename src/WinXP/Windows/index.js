@@ -12,6 +12,7 @@ function Windows({
   onClose,
   onMinimize,
   onMaximize,
+  onSetTitle,
   focusedAppId,
 }) {
   return (
@@ -25,6 +26,7 @@ function Windows({
           onMouseUpClose={onClose}
           onMouseUpMinimize={onMinimize}
           onMouseUpMaximize={onMaximize}
+          onSetTitle={onSetTitle}
           isFocus={focusedAppId === app.id} // for styledWindow
           {...app}
         />
@@ -40,6 +42,7 @@ const Window = memo(function({
   onMouseUpClose,
   onMouseUpMinimize,
   onMouseUpMaximize,
+  onSetTitle,
   header,
   defaultSize,
   defaultOffset,
@@ -61,6 +64,9 @@ const Window = memo(function({
   }
   function _onMouseUpMaximize() {
     if (resizable) onMouseUpMaximize(id);
+  }
+  function _setTitle(title) {
+    onSetTitle(id, title);
   }
   function _onMouseUpHelp() {
     return;
@@ -135,6 +141,7 @@ const Window = memo(function({
           onClose: _onMouseUpClose,
           onMinimize: _onMouseUpMinimize,
           isFocus,
+          setTitle: _setTitle,
           ...injectProps,
         })}
       </div>

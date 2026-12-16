@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import styled from 'styled-components';
 
 import { WindowDropDowns, Google } from 'components';
@@ -25,7 +25,7 @@ import stop from 'assets/windowsIcons/stop.png';
 import windows from 'assets/windowsIcons/windows.png';
 import dropdown from 'assets/windowsIcons/dropdown.png';
 
-function InternetExplorer({ onClose, isFocus }) {
+function InternetExplorer({ onClose, isFocus, setTitle }) {
   const { favorites = [], openExternal } = useContext(BrowserContext);
   const [history, setHistory] = useState({
     entries: [{ route: 'main' }],
@@ -38,6 +38,29 @@ function InternetExplorer({ onClose, isFocus }) {
   const address = formatAddress(current);
   const canGoBack = history.index > 0;
   const canGoForward = history.index < history.entries.length - 1;
+  const [frame, setFrame] = useState({});
+  const title = `${pageTitle()} - Microsoft Internet Explorer`;
+  useEffect(() => {
+    if (setTitle) setTitle(title);
+  }, [setTitle, title]);
+
+  // Only a same-origin frame lets us read its <title>. Otherwise use the
+  // favorite's name, then the address, as IE does for an untitled page.
+  function pageTitle() {
+    const { route, query, url } = current;
+    if (route === 'main') return 'Google';
+    if (route === 'search') return `${query} - Google Search`;
+    if (frame.url === url && frame.title) return frame.title;
+    const known = favorites.find(
+      favorite => new URL(favorite.url).href === url,
+    );
+    return known ? known.title : url;
+  }
+  function onFrameLoad(e) {
+    const doc = e.target.contentDocument;
+    setStatus('Done');
+    setFrame({ url: current.url, title: doc && doc.title });
+  }
 
   function show(entry) {
     setDraft(null);
@@ -245,7 +268,7 @@ function InternetExplorer({ onClose, isFocus }) {
             url={current.url}
             isFocus={isFocus}
             trusted={isTrusted(current.url)}
-            onLoad={() => setStatus('Done')}
+            onLoad={onFrameLoad}
           />
         ) : (
           <div className="ie__content__inner">
